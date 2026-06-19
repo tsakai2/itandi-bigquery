@@ -1,0 +1,17 @@
+itandi-data.team_sales.normalized_contract_utilizationInfo
+itandi-data.team_sales.mu_webratio_by_company_and_offer_deal_type
+itandi-data.team_corporate_planning.主要KPI指標_企業付帯会社別_申込送客数
+itandi-data.wh_master_data.normalized_mucs_送客数
+itandi-data.wh_master_data.normalized_mucs_申込数
+itandi-data.team_corporate_planning.主要KPI指標_NRR_プロダクト別
+itandi-data.team_corporate_planning.主要KPI指標_NRR_事業部別
+itandi-data.team_corporate_planning.主要KPI指標_GRR_プロダクト別
+itandi-data.team_corporate_planning.主要KPI指標_GRR_事業部別
+itandi-data.team_bbcs.mu_active_data_for_looker_store
+itandi-data.team_sales.base_MRR_MU
+itandi-data.team_sales.base_MRR_MU_option
+itandi-data.team_sales_snapshot.csv_hubspot_owners_past_history
+itandi-data.team_sales.normalized_hubspot_owners_history
+itandi-data.team_sales.スプシ連携_企画_BBアダプション管理
+itandi-data.wh_master_data.normalized_mucs_駆けつけ申込数
+itandi-data.team_sales.スプシ連携_NC顧客登録状況
