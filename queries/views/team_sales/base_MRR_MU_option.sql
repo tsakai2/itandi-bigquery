@@ -28,10 +28,8 @@ corrected_entries AS (
       ELSE so.company_master_id
     END AS company_master_id
   FROM `itandi-data.raw_mu_db.entry_heads` AS e
-  LEFT JOIN (
-    SELECT * FROM `itandi-data.raw_bbcs_sheets.mu_exceptional_operation_list`
-    WHERE subject = 'BB'
-  ) AS so ON so.mu_company_master_id = e.company_master_id
+  LEFT JOIN `itandi-data.common.mu_exceptional_operation_bb` AS so
+    ON so.mu_company_master_id = e.company_master_id
 )
 
 SELECT

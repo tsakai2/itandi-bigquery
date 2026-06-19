@@ -229,7 +229,7 @@ LEFT JOIN (
     NEW_stage,
     cm_moushikomi
   FROM `itandi-data.team_sales.normalized_active_mu_stage`
-  WHERE year_month = DATE_SUB(DATE_TRUNC(CURRENT_DATE('Asia/Tokyo'), MONTH), INTERVAL 0 MONTH)
+  WHERE year_month = DATE_TRUNC(CURRENT_DATE('Asia/Tokyo'), MONTH)
   ORDER BY 1
 ) AS thismonth_cm ON thismonth_cm.company_master_id = ncu.company_master_id
 
@@ -280,11 +280,12 @@ LEFT JOIN (
 -- ============================================================
 LEFT JOIN (
   SELECT
-    moushikomi,
     company_master_id,
-    auth_id
+    auth_id,
+    SUM(moushikomi) AS moushikomi
   FROM `itandi-data.team_bbcs.normalized_mu_active_data`
   WHERE year_month = DATE_SUB(DATE_TRUNC(CURRENT_DATE('Asia/Tokyo'), MONTH), INTERVAL 1 MONTH)
+  GROUP BY company_master_id, auth_id
 ) AS lastmonth ON lastmonth.company_master_id = ncu.company_master_id AND lastmonth.auth_id = ncu.auth_id
 
 -- ============================================================
@@ -292,11 +293,12 @@ LEFT JOIN (
 -- ============================================================
 LEFT JOIN (
   SELECT
-    moushikomi,
     company_master_id,
-    auth_id
+    auth_id,
+    SUM(moushikomi) AS moushikomi
   FROM `itandi-data.team_bbcs.normalized_mu_active_data`
-  WHERE year_month = DATE_SUB(DATE_TRUNC(CURRENT_DATE('Asia/Tokyo'), MONTH), INTERVAL 0 MONTH)
+  WHERE year_month = DATE_TRUNC(CURRENT_DATE('Asia/Tokyo'), MONTH)
+  GROUP BY company_master_id, auth_id
 ) AS thismonth ON thismonth.company_master_id = ncu.company_master_id AND thismonth.auth_id = ncu.auth_id
 
 -- ============================================================

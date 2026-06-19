@@ -14,32 +14,7 @@
 
 WITH
 -- ============================================================
--- 1. 契約データに付帯売上を統合
--- ============================================================
-base_data_integrated AS (
-  SELECT
-    base.*,
-    -- MU_free は付帯売上を MRR として使用（それ以外はそのまま）
-    CASE
-      WHEN base.product_code = 'MU_free' THEN COALESCE(futai.total_futai_revenue, 0)
-      ELSE base.MRR
-    END AS calculated_mrr
-  FROM `itandi-data.team_sales.base_contract_utilizationInfo` AS base
-  LEFT JOIN (
-    SELECT
-      CAST(company_master_id AS STRING) AS company_master_id,
-      nyukin_year_month,
-      SUM(revenue_amount) AS total_futai_revenue
-    FROM `itandi-data.team_corporate_planning.normalized_futai_details`
-    GROUP BY 1, 2
-  ) AS futai
-    ON base.company_master_id = futai.company_master_id
-    AND base.year_month       = futai.nyukin_year_month
-  WHERE base.db_name NOT LIKE '%ダンゴネット%'
-),
-
--- ============================================================
--- 2. 1年前の MRR と当年の MRR を同じ会社・プロダクトで紐づける
+-- 1. 1年前の MRR と当年の MRR を同じ会社・プロダクトで紐づける
 -- ============================================================
 base_data AS (
   SELECT
@@ -47,8 +22,8 @@ base_data AS (
     curr.product_code,
     curr.calculated_mrr                          AS prev_year_MRR,
     next_year.calculated_mrr                     AS current_year_MRR
-  FROM base_data_integrated AS curr
-  LEFT JOIN base_data_integrated AS next_year
+  FROM `itandi-data.common.base_data_integrated_mrr` AS curr
+  LEFT JOIN `itandi-data.common.base_data_integrated_mrr` AS next_year
     ON DATE_ADD(curr.year_month, INTERVAL 1 YEAR) = next_year.year_month
     AND curr.product_code = next_year.product_code
     AND (
@@ -66,7 +41,7 @@ nrr_calculation AS (
   SELECT
     analysis_month                                          AS year_month,
     product_code,
-    (SUM(IFNULL(current_year_MRR, 0)) / SUM(prev_year_MRR)) * 100 AS NRR
+    SAFE_DIVIDE(SUM(IFNULL(current_year_MRR, 0)), SUM(prev_year_MRR)) * 100 AS NRR
   FROM base_data
   GROUP BY 1, 2
 )

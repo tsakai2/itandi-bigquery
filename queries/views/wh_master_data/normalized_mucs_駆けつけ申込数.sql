@@ -18,7 +18,7 @@ SELECT DISTINCT
   cm.name                                              AS company_name,
   cm.address,
   contracts_plan.choice                                AS contracts_plan,
-  COUNT((entry_status_id < 200) OR NULL)               AS cnt_moushikomi
+  COUNTIF(entry_status_id < 200) AS cnt_moushikomi
 
 FROM `raw_mu_db.entry_heads` AS eh
 

@@ -28,8 +28,8 @@ SELECT
   acccom,
   acccom_name,
   COUNT(DISTINCT eh.id)                   AS soukyaku,
-  COUNT(DISTINCT CASE WHEN eh.corp = FALSE OR NULL THEN eh.id ELSE NULL END) AS kojin_soukyaku,
-  COUNT(DISTINCT CASE WHEN eh.corp = TRUE  OR NULL THEN eh.id ELSE NULL END) AS houjin_soukyaku
+  COUNT(DISTINCT CASE WHEN eh.corp = FALSE THEN eh.id END) AS kojin_soukyaku,
+  COUNT(DISTINCT CASE WHEN eh.corp = TRUE THEN eh.id END) AS houjin_soukyaku
 
 FROM (
   -- ============================================================
@@ -82,9 +82,8 @@ LEFT JOIN `raw_mu_db.maintenance_company_settings` AS mcs ON eh.company_master_i
 LEFT JOIN `raw_mu_db.maintenance_store_settings`   AS mss ON eh.auth_id = mss.auth_id
 LEFT JOIN `raw_bk_db.accounts`                    AS a   ON a.auth_id = mss.auth_id
 LEFT JOIN `raw_bk_db.store_masters`               AS sm  ON sm.id = a.store_master_id
-LEFT JOIN (
-  SELECT * FROM `itandi-data.raw_bbcs_sheets.mu_exceptional_operation_list` WHERE subject = 'BB'
-) AS so ON so.mu_company_master_id = eh.company_master_id
+LEFT JOIN `itandi-data.common.mu_exceptional_operation_bb` AS so
+  ON so.mu_company_master_id = eh.company_master_id
 
 WHERE eh.paper = FALSE
   AND eh.entry_status_id NOT IN (5, 206)

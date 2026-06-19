@@ -121,9 +121,8 @@ LEFT OUTER JOIN `raw_mu_db.entry_heads` AS eh
 -- キャンセル判定（申込後にキャンセルステータスになった履歴）
 LEFT OUTER JOIN `raw_mu_db.entry_head_flow_histories` AS fh
   ON eh.id = fh.entry_head_id AND fh.after_entry_status_id >= 200
-LEFT OUTER JOIN (
-  SELECT * FROM `itandi-data.raw_bbcs_sheets.mu_exceptional_operation_list` WHERE subject = 'BB'
-) AS so ON so.mu_company_master_id = sm.company_master_id
+LEFT OUTER JOIN `itandi-data.common.mu_exceptional_operation_bb` AS so
+  ON so.mu_company_master_id = sm.company_master_id
 LEFT OUTER JOIN `raw_hubspot.companies` AS hc
   ON COALESCE(so.company_master_id, sm.company_master_id) = hc.properties.new_company_master_id
 INNER JOIN `raw_bk_db.company_masters` AS company_masters

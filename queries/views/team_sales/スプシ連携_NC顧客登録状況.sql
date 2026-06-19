@@ -50,10 +50,8 @@ nc_c AS (
         ORDER BY end_date DESC
       ) AS num
     FROM `itandi-data.team_sales.normalized_contract` AS cm
-    LEFT JOIN (
-      SELECT * FROM `itandi-data.raw_bbcs_sheets.mu_exceptional_operation_list`
-      WHERE subject = 'NC'
-    ) AS so ON so.mu_company_master_id = cm.company_master_id
+    LEFT JOIN `itandi-data.common.mu_exceptional_operation_nc` AS so
+      ON so.mu_company_master_id = cm.company_master_id
     WHERE product_code = 'NC'
       AND (contract_name LIKE '%新規%' OR contract_name LIKE '%更新%' OR contract_name LIKE '%巻直し%')
     ORDER BY 1, 3 DESC

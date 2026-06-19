@@ -10,31 +10,7 @@
 
 WITH
 -- ============================================================
--- 1. 契約データに付帯売上を統合
--- ============================================================
-base_data_integrated AS (
-  SELECT
-    base.*,
-    CASE
-      WHEN base.product_code = 'MU_free' THEN COALESCE(futai.total_futai_revenue, 0)
-      ELSE base.MRR
-    END AS calculated_mrr
-  FROM `itandi-data.team_sales.base_contract_utilizationInfo` AS base
-  LEFT JOIN (
-    SELECT
-      CAST(company_master_id AS STRING) AS company_master_id,
-      nyukin_year_month,
-      SUM(revenue_amount) AS total_futai_revenue
-    FROM `itandi-data.team_corporate_planning.normalized_futai_details`
-    GROUP BY 1, 2
-  ) AS futai
-    ON base.company_master_id = futai.company_master_id
-    AND base.year_month       = futai.nyukin_year_month
-  WHERE base.db_name NOT LIKE '%ダンゴネット%'
-),
-
--- ============================================================
--- 2. 1年前の MRR と当年の MRR を紐づけ（GRR 用）
+-- 1. 1年前の MRR と当年の MRR を紐づけ（GRR 用）
 -- ============================================================
 base_data AS (
   SELECT
@@ -44,8 +20,8 @@ base_data AS (
     COALESCE(next_year.calculated_mrr, 0)        AS current_year_MRR,
     -- 【重要】GRR用のMRR計算：増額分を排除し、前年MRRを上限とする
     LEAST(curr.calculated_mrr, COALESCE(next_year.calculated_mrr, 0)) AS grr_contributed_mrr
-  FROM base_data_integrated AS curr
-  LEFT JOIN base_data_integrated AS next_year
+  FROM `itandi-data.common.base_data_integrated_mrr` AS curr
+  LEFT JOIN `itandi-data.common.base_data_integrated_mrr` AS next_year
     ON DATE_ADD(curr.year_month, INTERVAL 1 YEAR) = next_year.year_month
     AND curr.product_code = next_year.product_code
     AND (
@@ -63,7 +39,7 @@ grr_calculation AS (
     analysis_month AS year_month,
     product_code,
     -- GRRの計算式：(解約・減額のみ考慮したMRR合計 / 前年MRR合計) * 100
-    (SUM(grr_contributed_mrr) / SUM(prev_year_MRR)) * 100 AS GRR
+    SAFE_DIVIDE(SUM(grr_contributed_mrr), SUM(prev_year_MRR)) * 100 AS GRR
   FROM base_data
   GROUP BY 1, 2
 )

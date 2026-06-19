@@ -20,11 +20,7 @@ LEFT JOIN `raw_nc_db.accounts` a ON a.id = s.account_id
 LEFT JOIN `raw_itandi_accounts_db.accounts` AS ia ON ia.id= a.auth_id
 LEFT JOIN `raw_bk_db.store_masters` AS sm ON ia.store_master_id = sm.id
 -- 特殊運用を考慮する https://docs.google.com/spreadsheets/d/1LuggmSdibFBtrzRciUaNE2LchkJTSoOau0lucf2IVhg/edit#gid=0
-LEFT JOIN 
-  (
-    SELECT *
-    FROM `itandi-data.raw_bbcs_sheets.mu_exceptional_operation_list`
-    WHERE subject = 'NC'
-  ) AS so ON so.mu_company_master_id = sm.company_master_id
+LEFT JOIN `itandi-data.common.mu_exceptional_operation_nc` AS so
+  ON so.mu_company_master_id = sm.company_master_id
 WHERE merge_dest IS NOT NULL
 GROUP BY 1,2,3,4,5,6;

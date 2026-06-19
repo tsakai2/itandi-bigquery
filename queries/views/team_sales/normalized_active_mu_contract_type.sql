@@ -44,12 +44,8 @@ FULL JOIN
 
   FROM `itandi-data.team_sales.normalized_companies` AS c
   -- 特殊運用を考慮する(https://docs.google.com/spreadsheets/d/1LuggmSdibFBtrzRciUaNE2LchkJTSoOau0lucf2IVhg/edit#gid=0)
-  LEFT JOIN
-    (
-      SELECT *
-      FROM `itandi-data.raw_bbcs_sheets.mu_exceptional_operation_list`
-      WHERE subject = 'BB'
-    ) AS  so ON so.mu_company_master_id = c.company_master_id 
+  LEFT JOIN `itandi-data.common.mu_exceptional_operation_bb` AS so
+    ON so.mu_company_master_id = c.company_master_id 
   WHERE contract_type_mu IS NOT NULL
 ) AS hub
 ON hub.company_master_id = result.company_master_id

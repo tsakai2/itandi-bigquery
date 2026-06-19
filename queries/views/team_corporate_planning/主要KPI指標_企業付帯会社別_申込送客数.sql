@@ -33,9 +33,8 @@ moushikomi_base AS (
     ON eh.company_master_id = mcs.company_master_id
   LEFT JOIN `raw_mu_db.maintenance_store_settings` AS ss
     ON ss.company_master_id = eh.company_master_id AND ss.auth_id = eh.auth_id
-  LEFT JOIN (
-    SELECT * FROM `itandi-data.raw_bbcs_sheets.mu_exceptional_operation_list` WHERE subject = 'BB'
-  ) AS so ON so.mu_company_master_id = eh.company_master_id
+  LEFT JOIN `itandi-data.common.mu_exceptional_operation_bb` AS so
+    ON so.mu_company_master_id = eh.company_master_id
   WHERE eh.paper = FALSE
     AND eh.entry_status_id NOT IN (5, 206)
     AND eh.company_master_id != 327025

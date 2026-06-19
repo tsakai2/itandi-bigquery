@@ -18,12 +18,8 @@ SELECT
             COUNT(*) AS count_moushikomi,--申込数
         FROM `raw_mu_db.entry_heads` AS eh
         -- 特殊運用を考慮する https://docs.google.com/spreadsheets/d/1LuggmSdibFBtrzRciUaNE2LchkJTSoOau0lucf2IVhg/edit#gid=0
-        LEFT JOIN
-            (
-                SELECT *
-                FROM `itandi-data.raw_bbcs_sheets.mu_exceptional_operation_list`
-                WHERE subject = 'BB'
-            ) AS so ON so.mu_company_master_id = eh.company_master_id  
+        LEFT JOIN `itandi-data.common.mu_exceptional_operation_bb` AS so
+            ON so.mu_company_master_id = eh.company_master_id  
         WHERE non_billable = false --請求対象の申込かどうか（有償＝false）
         --AND paper = false --紙申込を画面で登録できる（false=web申込だけ） → 有償従量課金としては紙申込も対象のため、絞り込み外す
         GROUP BY 1,2

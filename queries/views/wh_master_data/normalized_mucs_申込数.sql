@@ -32,22 +32,21 @@ SELECT
   COUNTIF(eh.corp = FALSE)             AS ind_count,               -- 個人申込
   COUNTIF(eh.corp = TRUE)              AS corp_count,              -- 法人申込
   COUNT(eh.id)                         AS total_entry_count,       -- 累計申込数
-  COUNT(eh.company_master_id  = broker_company_master_id OR NULL) AS jisya,  -- 自社申込
-  COUNT(eh.company_master_id != broker_company_master_id OR NULL) AS tasya,  -- 他社申込
+  COUNTIF(eh.company_master_id = broker_company_master_id) AS jisya,  -- 自社申込
+  COUNTIF(eh.company_master_id != broker_company_master_id) AS tasya,  -- 他社申込
 
   -- キャンセル抜き
-  COUNT((entry_status_id < 200) OR NULL)                                    AS not_canceled_moushikomi,
-  COUNT((eh.corp = FALSE OR NULL) AND (entry_status_id < 200) OR NULL)      AS kojin_not_canceled_moushikomi,
-  COUNT((eh.corp = TRUE  OR NULL) AND (entry_status_id < 200) OR NULL)      AS houjin_not_canceled_moushikomi
+  COUNTIF(entry_status_id < 200) AS not_canceled_moushikomi,
+  COUNTIF(eh.corp = FALSE AND entry_status_id < 200) AS kojin_not_canceled_moushikomi,
+  COUNTIF(eh.corp = TRUE AND entry_status_id < 200) AS houjin_not_canceled_moushikomi
 
 FROM `raw_mu_db.entry_heads` AS eh
 LEFT JOIN `raw_mu_db.maintenance_company_settings` AS mcs
   ON eh.company_master_id = mcs.company_master_id
 LEFT JOIN `raw_mu_db.maintenance_store_settings` AS ss
   ON ss.company_master_id = eh.company_master_id AND ss.auth_id = eh.auth_id
-LEFT JOIN (
-  SELECT * FROM `itandi-data.raw_bbcs_sheets.mu_exceptional_operation_list` WHERE subject = 'BB'
-) AS so ON so.mu_company_master_id = eh.company_master_id
+LEFT JOIN `itandi-data.common.mu_exceptional_operation_bb` AS so
+  ON so.mu_company_master_id = eh.company_master_id
 
 WHERE eh.paper = FALSE
   AND eh.entry_status_id NOT IN (5, 206)

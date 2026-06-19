@@ -101,7 +101,7 @@ final_calculation AS (
   SELECT
     year_month,
     product_group,
-    (sum_nrr_mrr / sum_prev_mrr) * 100 AS NRR
+    SAFE_DIVIDE(sum_nrr_mrr, sum_prev_mrr) * 100 AS NRR
   FROM nrr_by_group
 )
 
